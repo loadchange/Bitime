@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitime - Wi-Fi 配网</title>
+    <style>{COMMON_CSS}</style>
+</head>
+<body>
+    <div class="container">
+        <h1>Bitime 二进制时钟</h1>
+        <div class="subtitle">Wi-Fi 无线配网系统</div>
+        
+        <div class="alert">时钟未连网，请配置本地 Wi-Fi。配网保存后，时钟将自动重启并进行网络同步。</div>
+        
+        <form action="/configure" method="POST">
+            <div class="form-group">
+                <label for="ssid">Wi-Fi 名称 (SSID)</label>
+                <input type="text" id="ssid" name="ssid" placeholder="您的无线网名称" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Wi-Fi 密码</label>
+                <input type="password" id="password" name="password" placeholder="请输入密码">
+            </div>
+            <button type="submit" class="btn">保存并连接</button>
+        </form>
+    </div>
+</body>
+</html>

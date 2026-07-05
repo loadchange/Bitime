@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitime - 设置中心</title>
+    <style>{COMMON_CSS}
+        .checkbox-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 22px;
+        }
+        .checkbox-switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(255,255,255,0.1); transition: .3s; border-radius: 20px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 16px; width: 16px; left: 3px; bottom: 3px;
+            background-color: white; transition: .3s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--accent); }
+        input:checked + .slider:before { transform: translateX(22px); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>时钟设置中心</h1>
+        <div class="subtitle">局域网智能控制面板</div>
+        
+        <div class="info-card">
+            <h2>什么是二进制 BCD 时钟？</h2>
+            <div class="desc">时钟将时间与日期分为 8 列并以二进制显示（HH:MM:SS DD）。自下而上的 4 行代表二进制权值 1、2、4、8。将每一列中亮起灯珠的数值相加，即为该位的数字。</div>
+            <label>认读与实时同步预览</label>
+            <div class="diagram-container">
+                <svg id="live-matrix" viewBox="0 0 440 235" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                    <style>
+                        .row-lbl { fill: #c8d6e5; font-size: 10px; font-weight: bold; text-anchor: end; }
+                        .col-lbl { fill: #c8d6e5; font-size: 10px; font-weight: bold; text-anchor: middle; }
+                        .grp-lbl { fill: #f5f6fa; font-size: 11px; font-weight: bold; text-anchor: middle; }
+                        .led { stroke: rgba(255,255,255,0.25); stroke-width: 1.5; fill: rgba(255,255,255,0.08); transition: fill 0.1s, filter 0.1s; }
+                        .dig-val { font-size: 15px; font-weight: 800; text-anchor: middle; font-family: 'Outfit', sans-serif; letter-spacing: 0.5px; }
+                        .dig-sep { fill: #c8d6e5; font-size: 13px; font-weight: bold; text-anchor: middle; opacity: 0.6; }
+                    </style>
+                    <text x="45" y="44" class="row-lbl">2³ (8)</text>
+                    <text x="45" y="84" class="row-lbl">2² (4)</text>
+                    <text x="45" y="124" class="row-lbl">2¹ (2)</text>
+                    <text x="45" y="164" class="row-lbl">2º (1)</text>
+                    
+                    <text id="lbl-hh" x="100" y="15" class="grp-lbl">小时 (HH)</text>
+                    <text id="lbl-mm" x="190" y="15" class="grp-lbl">分钟 (MM)</text>
+                    <text id="lbl-ss" x="280" y="15" class="grp-lbl">秒钟 (SS)</text>
+                    <text id="lbl-dd" x="370" y="15" class="grp-lbl">日期 (DD)</text>
+                    
+                    <text x="80" y="195" class="col-lbl">十位</text><text x="120" y="195" class="col-lbl">个位</text>
+                    <text x="170" y="195" class="col-lbl">十位</text><text x="210" y="195" class="col-lbl">个位</text>
+                    <text x="260" y="195" class="col-lbl">十位</text><text x="300" y="195" class="col-lbl">个位</text>
+                    <text x="350" y="195" class="col-lbl">十位</text><text x="390" y="195" class="col-lbl">个位</text>
+                    
+                    <!-- Row 3 (MSB, 2^3) -->
+                    <circle id="led-0-3" cx="80" cy="40" r="9" class="led" />
+                    <circle id="led-1-3" cx="120" cy="40" r="9" class="led" />
+                    <circle id="led-2-3" cx="170" cy="40" r="9" class="led" />
+                    <circle id="led-3-3" cx="210" cy="40" r="9" class="led" />
+                    <circle id="led-4-3" cx="260" cy="40" r="9" class="led" />
+                    <circle id="led-5-3" cx="300" cy="40" r="9" class="led" />
+                    <circle id="led-6-3" cx="350" cy="40" r="9" class="led" />
+                    <circle id="led-7-3" cx="390" cy="40" r="9" class="led" />
+                    <!-- Row 2 (2^2) -->
+                    <circle id="led-0-2" cx="80" cy="80" r="9" class="led" />
+                    <circle id="led-1-2" cx="120" cy="80" r="9" class="led" />
+                    <circle id="led-2-2" cx="170" cy="80" r="9" class="led" />
+                    <circle id="led-3-2" cx="210" cy="80" r="9" class="led" />
+                    <circle id="led-4-2" cx="260" cy="80" r="9" class="led" />
+                    <circle id="led-5-2" cx="300" cy="80" r="9" class="led" />
+                    <circle id="led-6-2" cx="350" cy="80" r="9" class="led" />
+                    <circle id="led-7-2" cx="390" cy="80" r="9" class="led" />
+                    <!-- Row 1 (2^1) -->
+                    <circle id="led-0-1" cx="80" cy="120" r="9" class="led" />
+                    <circle id="led-1-1" cx="120" cy="120" r="9" class="led" />
+                    <circle id="led-2-1" cx="170" cy="120" r="9" class="led" />
+                    <circle id="led-3-1" cx="210" cy="120" r="9" class="led" />
+                    <circle id="led-4-1" cx="260" cy="120" r="9" class="led" />
+                    <circle id="led-5-1" cx="300" cy="120" r="9" class="led" />
+                    <circle id="led-6-1" cx="350" cy="120" r="9" class="led" />
+                    <circle id="led-7-1" cx="390" cy="120" r="9" class="led" />
+                    <!-- Row 0 (LSB, 2^0) -->
+                    <circle id="led-0-0" cx="80" cy="160" r="9" class="led" />
+                    <circle id="led-1-0" cx="120" cy="160" r="9" class="led" />
+                    <circle id="led-2-0" cx="170" cy="160" r="9" class="led" />
+                    <circle id="led-3-0" cx="210" cy="160" r="9" class="led" />
+                    <circle id="led-4-0" cx="260" cy="160" r="9" class="led" />
+                    <circle id="led-5-0" cx="300" cy="160" r="9" class="led" />
+                    <circle id="led-6-0" cx="350" cy="160" r="9" class="led" />
+                    <circle id="led-7-0" cx="390" cy="160" r="9" class="led" />
+                    
+                    <!-- Digital Time Labels -->
+                    <text id="dig-hh" x="100" y="224" class="dig-val">12</text>
+                    <text x="145" y="222" class="dig-sep">:</text>
+                    <text id="dig-mm" x="190" y="224" class="dig-val">30</text>
+                    <text x="235" y="222" class="dig-sep">:</text>
+                    <text id="dig-ss" x="280" y="224" class="dig-val">56</text>
+                    <text x="325" y="222" class="dig-sep">·</text>
+                    <text id="dig-dd" x="370" y="224" class="dig-val">27</text>
+                </svg>
+            </div>
+        </div>
+        
+        <form action="/settings" method="POST">
+            <label>灯光颜色配置</label>
+            <div class="color-pickers">
+                <div class="color-item">
+                    <input type="color" name="color_hh" value="{c_hh}">
+                    <div class="color-label">小时 (HH)</div>
+                </div>
+                <div class="color-item">
+                    <input type="color" name="color_mm" value="{c_mm}">
+                    <div class="color-label">分钟 (MM)</div>
+                </div>
+                <div class="color-item">
+                    <input type="color" name="color_ss" value="{c_ss}">
+                    <div class="color-label">秒钟 (SS)</div>
+                </div>
+                <div class="color-item">
+                    <input type="color" name="color_dd" value="{c_dd}">
+                    <div class="color-label">日期 (DD)</div>
+                </div>
+            </div>
+            
+            <label>屏幕与布线布局</label>
+            <div class="row-controls">
+                <div class="switch-control">
+                    <span>蛇形布线</span>
+                    <label class="checkbox-switch">
+                        <input type="checkbox" name="serpentine" value="true" {chk_serp}>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="switch-control">
+                    <span>行反转</span>
+                    <label class="checkbox-switch">
+                        <input type="checkbox" name="invert_rows" value="true" {chk_row}>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+                <div class="switch-control">
+                    <span>列反转</span>
+                    <label class="checkbox-switch">
+                        <input type="checkbox" name="invert_cols" value="true" {chk_col}>
+                        <span class="slider"></span>
+                    </label>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn">保存视觉设置</button>
+        </form>
+        
+        <form action="/sync" method="POST" style="margin-top: 10px;">
+            <button type="submit" class="btn btn-sec">🔄 立即联网校时</button>
+        </form>
+        
+        <form action="/reset_wifi" method="POST" style="margin-top: 10px;">
+            <button type="submit" class="btn btn-sec btn-danger" onclick="return confirm('确定要清空网络配置并重启进入配网模式吗？')">⚠️ 重新配置网络</button>
+        </form>
+    </div>
+
+    <script>
+        const colValidBits = [2, 4, 3, 4, 3, 4, 2, 4];
+        
+        function updateClock() {
+            const now = new Date();
+            const hh = now.getHours();
+            const mm = now.getMinutes();
+            const ss = now.getSeconds();
+            const dd = now.getDate();
+            
+            const h_tens = Math.floor(hh / 10), h_units = hh % 10;
+            const m_tens = Math.floor(mm / 10), m_units = mm % 10;
+            const s_tens = Math.floor(ss / 10), s_units = ss % 10;
+            const d_tens = Math.floor(dd / 10), d_units = dd % 10;
+            
+            const values = [h_tens, h_units, m_tens, m_units, s_tens, s_units, d_tens, d_units];
+            
+            // 获取拾色器中的实时颜色
+            const colorHh = document.querySelector('input[name="color_hh"]').value;
+            const colorMm = document.querySelector('input[name="color_mm"]').value;
+            const colorSs = document.querySelector('input[name="color_ss"]').value;
+            const colorDd = document.querySelector('input[name="color_dd"]').value;
+            const colors = [colorHh, colorHh, colorMm, colorMm, colorSs, colorSs, colorDd, colorDd];
+            
+            // 实时更新头部文字颜色
+            document.getElementById('lbl-hh').style.fill = colorHh;
+            document.getElementById('lbl-mm').style.fill = colorMm;
+            document.getElementById('lbl-ss').style.fill = colorSs;
+            document.getElementById('lbl-dd').style.fill = colorDd;
+            
+            // 实时更新数字时间显示
+            document.getElementById('dig-hh').textContent = String(hh).padStart(2, '0');
+            document.getElementById('dig-mm').textContent = String(mm).padStart(2, '0');
+            document.getElementById('dig-ss').textContent = String(ss).padStart(2, '0');
+            document.getElementById('dig-dd').textContent = String(dd).padStart(2, '0');
+            
+            // 实时更新数字时间颜色
+            document.getElementById('dig-hh').style.fill = colorHh;
+            document.getElementById('dig-mm').style.fill = colorMm;
+            document.getElementById('dig-ss').style.fill = colorSs;
+            document.getElementById('dig-dd').style.fill = colorDd;
+            
+            for (let col = 0; col < 8; col++) {
+                const val = values[col];
+                const validBits = colValidBits[col];
+                const activeColor = colors[col];
+                
+                for (let row = 0; row < 4; row++) {
+                    // 网页认读预览采用固定标准逻辑坐标系（不受硬件屏幕翻转/接线反转设置的影响）
+                    // 从而保证网页上的灯珠排列和下方显示的数字时钟始终保持 100% 对应一致
+                    const ledEl = document.getElementById(`led-${col}-${row}`);
+                    if (!ledEl) continue;
+                    
+                    if (row < validBits) {
+                        const isBitOn = (val & (1 << row)) !== 0;
+                        if (isBitOn) {
+                            ledEl.style.fill = activeColor;
+                            ledEl.style.filter = `drop-shadow(0 0 3px ${activeColor})`;
+                        } else {
+                            ledEl.style.fill = "rgba(255, 255, 255, 0.08)";
+                            ledEl.style.filter = "none";
+                        }
+                    } else {
+                        ledEl.style.fill = "rgba(255, 255, 255, 0.015)";
+                        ledEl.style.filter = "none";
+                    }
+                }
+            }
+        }
+        
+        setInterval(updateClock, 100);
+        updateClock();
+        
+        // 监听所有输入框和开关的输入变化，实现无需保存立即可见预览
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', updateClock);
+        });
+    </script>
+</body>
+</html>
