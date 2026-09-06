@@ -33,7 +33,21 @@ component_h = 2.5;           // 背面元件最高高度
 wall = 2.0;                  // 外壳壁厚
 clearance = 0.4;             // 配合间隙
 front_lip = 1.5;             // 正面挡边宽度
-case_depth = 19.5;           // 外壳内部总深度 (在 15.2mm 基础上增加 4.3mm 以完全覆盖背板并实现完美卡扣配合)
+case_depth = 18.6;           // 外壳内部总深度 (在 19.5mm 基础上降低 0.9mm，内件叠高 12.7mm + 后盖柱 5.0mm 后余 1.4mm 余量)
+
+// 免螺丝球头卡扣参数 (凹坑半径 - 凸球半径 = 0.2mm 配合间隙，勿随意破坏该差值)
+detent_socket_r = 1.2;       // 外壳侧壁凹坑球半径 (原 1.0，放大 0.2mm 以加深咬合)
+detent_ball_r = 1.0;         // 后盖侧向凸起球半径 (原 0.8，放大 0.2mm，咬合深度由 0.6mm 提升至 0.8mm)
+
+// Type-C 出线孔参数
+usb_hole_w = 10.0;           // 开孔宽度 Y 向 (原 12.0，收窄 2.0mm)
+usb_hole_y = -1.6;           // 开孔 Y 向平移，对准实际装机后的母座 (显示屏朝上、正对开孔看：正=右挪，负=左挪。
+                             // 实测锚点：-2.6 打印后不如 -1.6（已撤回），-1.6 为目前最佳；再调以 0.2 为步进)
+usb_hole_h = 4.6;            // 开孔高度 Z 向 (原 8.0；母座壳高约 3.26mm，取 4.6 上下各余 0.67mm，吸收堆叠装配浮动)
+usb_conn_z_offset = -0.5;    // 母座中心相对主板中面(board_z)的 Z 偏移，负=朝显示屏面，正=朝后盖面。
+                             // 0 = 压紧装配时的理论对中；第七版用户要求再上移，但孔高4.6-壳高3.26后单边仅余0.67，
+                             // 上移超过 0.67 会盖住壳下沿，故取安全值 -0.5；还想更高需连同 usb_hole_h 一起加大。
+                             // 前提不变：装配时整摞内件朝显示屏方向压到底，否则堆叠有 ~1.4mm 浮动无法收敛
 
 // 内部部件的具体尺寸计算
 inner_w = pcb_w + clearance * 2;
@@ -41,6 +55,11 @@ inner_h = pcb_h + clearance * 2;
 outer_w = inner_w + wall * 2;
 outer_h = inner_h + wall * 2;
 outer_d = case_depth + wall * 2;
+
+// 主板中面 Z 位 = 前壁内表面 + 匀光片 + 光栅 + 灯板 + 托盘腿 + 半个托盘厚
+// (原来出线孔的 Z 位是写死的 -0.8，改 case_depth 时孔不会跟着主板走，这里改为由堆叠推导)
+board_z = -outer_d/2 + 1.5 + 0.6 + grid_t + pcb_t + 4.0 + 3.5/2;
+usb_center_z = board_z + usb_conn_z_offset;   // 开孔 Z 对中到母座中心 (中置母座 = 主板中面)
 
 // Pico W 尺寸参数（用于设计内部支架和出线孔）
 pico_w = 51.5;
@@ -69,15 +88,15 @@ module case_body() {
         // 正面显示视窗
         cube([inner_w - front_lip*2, inner_h - front_lip*2, outer_d + 2], center=true);
         
-        // 侧面 Type-C 接口开孔 (位于左侧中央，宽度10mm确保彻底切透2mm侧壁，Z轴中心线高度对准 -0.8mm)
-        translate([-outer_w/2, 0, -0.8])
-            cube([10.0, 12.0, 8.0], center=true);
+        // 侧面 Type-C 接口开孔 (X 向 10mm 确保彻底切透 2mm 侧壁；Y/Z 对中到实际装机后的母座位置)
+        translate([-outer_w/2, usb_hole_y, usb_center_z])
+            cube([10.0, usb_hole_w, usb_hole_h], center=true);
             
         // 侧壁卡扣凹坑 (球头定位，用于无螺丝按压式后盖固定，微调对齐至距离顶部边缘 4.14mm)
         for (x_sign = [-1, 1]) {
             for (y_sign = [-1, 1]) {
                 translate([x_sign * inner_w/2, y_sign * (cover_h_temp/2 - 2.5), outer_d/2 - 4.14])
-                    sphere(r=1.0, $fn=16);
+                    sphere(r=detent_socket_r, $fn=16);
             }
         }
     }
@@ -138,7 +157,7 @@ module back_cover() {
                         
                     // 侧向凸起球头 (X 轴指向外侧)
                     translate([x_sign * cover_w/2, y, cover_t/2 + 2.5])
-                        sphere(r=0.8, $fn=16);
+                        sphere(r=detent_ball_r, $fn=16);
                 }
             }
         }

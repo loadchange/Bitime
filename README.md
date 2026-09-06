@@ -10,7 +10,7 @@ It synchronizes automatically via Wi-Fi using NTP servers and features an elegan
 
 ## 🎨 Features
 
-* **Ultra-Slim & Compact**: Optimized hardware stack reducing overall depth to a sleek **19.5mm**.
+* **Ultra-Slim & Compact**: Optimized hardware stack reducing overall depth to a sleek **18.6mm**.
 * **Screwless Snap-Fit Assembly**: Utilizes parametric **ball detent snap-fit joints** on the outer shell and back cover. The lid snaps shut securely with zero screws.
 * **Short-Circuit Protection**: Features a custom sliding PCB carrier (`d1_holder`) that physically separates the Wemos D1 Mini from the LED matrix, avoiding exposed solder joint contact and providing clean heat dissipation.
 * **Ultra-Light Web Stack**: Runs a lightweight streaming Web server on the ESP8266, keeping heap RAM usage under 1KB per page load to ensure extreme stability.
