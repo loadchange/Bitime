@@ -3,27 +3,37 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bitime - Wi-Fi 配网</title>
+    <title>Bitime - Wi-Fi 校时设置</title>
     <style>{COMMON_CSS}</style>
 </head>
 <body>
     <div class="container">
-        <h1>Bitime 二进制时钟</h1>
-        <div class="subtitle">Wi-Fi 无线配网系统</div>
-        
-        <div class="alert">时钟未连网，请配置本地 Wi-Fi。配网保存后，时钟将自动重启并进行网络同步。</div>
-        
+        <h1>Wi-Fi 校时设置</h1>
+        <div class="subtitle">可选 · 不配置也能正常走时</div>
+
+        <div class="alert">时钟内置 DS3231 高精度时钟芯片，断电也不丢时间；每次用手机连接热点 Bitime 打开设置页，都会自动用手机时间校准。<br><br>如果再配置一个 Wi-Fi，时钟会每天自动联网 NTP 校时一次，校完立即断开，平时不占用网络。</div>
+
+        <div class="info-card">
+            <div class="desc" style="margin-bottom:0">🌐 {st_net}</div>
+        </div>
+
         <form action="/configure" method="POST">
             <div class="form-group">
                 <label for="ssid">Wi-Fi 名称 (SSID)</label>
-                <input type="text" id="ssid" name="ssid" placeholder="您的无线网名称" required>
+                <input type="text" id="ssid" name="ssid" value="{ssid}" placeholder="您的无线网名称" required>
             </div>
             <div class="form-group">
                 <label for="password">Wi-Fi 密码</label>
-                <input type="password" id="password" name="password" placeholder="请输入密码">
+                <input type="password" id="password" name="password" placeholder="名称不变时留空 = 保持原密码">
             </div>
-            <button type="submit" class="btn">保存并连接</button>
+            <button type="submit" class="btn">保存并立即校时</button>
         </form>
+
+        <form action="/reset_wifi" method="POST" style="margin-top: 10px; {clear_style}">
+            <button type="submit" class="btn btn-sec btn-danger" onclick="return confirm('确定清除 Wi-Fi 配置吗？之后时钟只通过手机对时。')">清除 Wi-Fi，仅离线使用</button>
+        </form>
+
+        <a href="/" class="btn btn-sec">← 返回设置中心</a>
     </div>
 </body>
 </html>

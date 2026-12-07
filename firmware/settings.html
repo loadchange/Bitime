@@ -27,8 +27,15 @@
 <body>
     <div class="container">
         <h1>时钟设置中心</h1>
-        <div class="subtitle">局域网智能控制面板</div>
-        
+        <div class="subtitle">Bitime 热点控制面板</div>
+
+        <div class="alert" id="sync-msg">📱 正在用手机时间校准时钟……</div>
+
+        <div class="info-card">
+            <h2>时间与网络</h2>
+            <div class="desc" style="margin-bottom:0">⏱ {st_clock}<br>🌐 {st_net}<br>🕘 时区 {st_tz}（随手机自动设置）</div>
+        </div>
+
         <div class="info-card">
             <h2>什么是二进制 BCD 时钟？</h2>
             <div class="desc">时钟将时间与日期分为 8 列并以二进制显示（HH:MM:SS DD）。自下而上的 4 行代表二进制权值 1、2、4、8。将每一列中亮起灯珠的数值相加，即为该位的数字。</div>
@@ -156,13 +163,15 @@
             <button type="submit" class="btn">保存视觉设置</button>
         </form>
         
-        <form action="/sync" method="POST" style="margin-top: 10px;">
+        <button type="button" class="btn btn-sec" style="margin-top: 20px;" onclick="syncPhone()">📱 用手机时间校准</button>
+
+        <form action="/sync" method="POST" style="{ntp_style}">
             <button type="submit" class="btn btn-sec">🔄 立即联网校时</button>
         </form>
-        
-        <form action="/reset_wifi" method="POST" style="margin-top: 10px;">
-            <button type="submit" class="btn btn-sec btn-danger" onclick="return confirm('确定要清空网络配置并重启进入配网模式吗？')">⚠️ 重新配置网络</button>
-        </form>
+
+        <a href="/wifi" class="btn btn-sec">📶 Wi-Fi 校时设置（可选）</a>
+
+        <div class="hint">热点 Bitime 上电后开放 10 分钟，无人访问 3 分钟后自动关闭。<br>需要修改设置时，重新插拔一次电源即可。</div>
     </div>
 
     <script>
@@ -237,6 +246,36 @@
         
         setInterval(updateClock, 100);
         updateClock();
+
+        // 读取手机时间写入时钟：先测一次往返时延，提交时补偿半个 RTT
+        async function syncPhone() {
+            const msg = document.getElementById('sync-msg');
+            msg.className = 'alert';
+            msg.textContent = '📱 正在用手机时间校准时钟……';
+            try {
+                const t0 = Date.now();
+                await fetch('/ping', { cache: 'no-store' });
+                const half = Math.round((Date.now() - t0) / 2);
+                const body = 't=' + (Date.now() + half) + '&tz=' + (-new Date().getTimezoneOffset());
+                const r = await fetch('/settime', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: body
+                });
+                const j = await r.json();
+                let s = '✅ 已用手机时间校准：' + j.t + '（' + j.tz + '）';
+                if (j.d === null) s += '，此前时钟未设置时间';
+                else if (j.d === 0) s += '，校准前无偏差';
+                else s += '，校准前' + (j.d > 0 ? '快 ' : '慢 ') + Math.abs(j.d) + ' 秒';
+                if (!j.ds) s += '。⚠️ 未检测到 DS3231，断电后时间会丢失';
+                msg.className = 'alert alert-ok';
+                msg.textContent = s;
+            } catch (e) {
+                msg.className = 'alert alert-warn';
+                msg.textContent = '⚠️ 校准失败，请点击下方「用手机时间校准」重试';
+            }
+        }
+        syncPhone();
         
         // 监听所有输入框和开关的输入变化，实现无需保存立即可见预览
         document.querySelectorAll('input').forEach(input => {

@@ -138,3 +138,7 @@ input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 10px v
     display: flex;
     justify-content: center;
 }
+.alert-ok { background: rgba(0, 184, 148, 0.15); border-color: rgba(0, 184, 148, 0.35); color: #55efc4; }
+.alert-warn { background: rgba(253, 203, 110, 0.12); border-color: rgba(253, 203, 110, 0.35); color: #ffeaa7; }
+a.btn { display: block; text-align: center; text-decoration: none; }
+.hint { font-size: 12px; line-height: 1.6; color: var(--text-secondary); text-align: center; margin-top: 18px; }
